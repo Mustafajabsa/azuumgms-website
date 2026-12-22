@@ -1,38 +1,51 @@
 # Azuum GMS website
 
-Bilingual (English / Arabic) marketing website for Azuum GMS, the garage management system.
+Bilingual (English / Arabic) marketing website for Azuum GMS, the garage management system. English is served at the site root; Arabic is served under `/ar/` as its own indexable set of URLs (`https://azuum.cloud/modules.html` vs `https://azuum.cloud/ar/modules.html`), each with its own `<title>`/description and `hreflang` alternates.
 
 ## Pages
 
-| File (in `docs/`) | Page |
-|---|---|
-| `index.html` | Home |
-| `modules.html` | Modules |
-| `workshop.html` | Workshop and job cards |
-| `apps.html` | Staff app, customer app and white labeling |
-| `onboarding.html` | Onboarding steps |
-| `finance.html` | Finance and reports |
-| `security.html` | Roles and security |
-| `packages.html` | Packages |
-| `contact.html` | Contact / book a demo |
-| `terms.html` | Terms of service |
-| `privacy.html` | Privacy policy |
-| `cookies.html` | Cookies policy |
-| `refunds.html` | Refunds and cancellation (draft) |
-| `404.html` | Not-found page |
+| Page | English | Arabic |
+|---|---|---|
+| Home | `/` | `/ar/` |
+| Modules | `/modules.html` | `/ar/modules.html` |
+| Workshop and job cards | `/workshop.html` | `/ar/workshop.html` |
+| Staff app, customer app and white labeling | `/apps.html` | `/ar/apps.html` |
+| Onboarding steps | `/onboarding.html` | `/ar/onboarding.html` |
+| Finance and reports | `/finance.html` | `/ar/finance.html` |
+| Roles and security | `/security.html` | `/ar/security.html` |
+| Packages | `/packages.html` | `/ar/packages.html` |
+| Contact / book a demo | `/contact.html` | `/ar/contact.html` |
+| Terms of service | `/terms.html` | `/ar/terms.html` |
+| Privacy policy | `/privacy.html` | `/ar/privacy.html` |
+| Cookies policy | `/cookies.html` | `/ar/cookies.html` |
+| Refunds and cancellation (draft) | `/refunds.html` | `/ar/refunds.html` |
+| Not-found page | `/404.html` (bilingual, served for both) | — |
 
-## Structure
+## Structure: `src/` → `build.py` → `docs/`
 
-- `site.css`: all styles (light and dark themes, right-to-left layout), plus the self-hosted `@font-face` rules
-- `site.js`: language switch, theme, animations, interactive demos and the contact form submit handler
-- `boot.js`: the only inline-script-free bootstrap, loaded before paint to set theme/language/direction ahead of render (required by the site's Content-Security-Policy, which allows no inline scripts)
-- `img/`: app screenshots (WebP)
-- `video/`: product video and poster
-- `fonts/`: self-hosted woff2 files for every font/weight/subset the site actually uses (no requests to fonts.googleapis.com or fonts.gstatic.com)
-- `sitemap.xml`, `robots.txt`: SEO plumbing
-- `og-image.png`: the Open Graph / Twitter card image (1200x630), built from an existing app screenshot
+**Only `src/` and `scripts/` are edited by hand.** `docs/` is fully generated and committed to the repo, so the server only ever needs `git pull` — there is no build step on the Droplet.
 
-The site is a static site with no build step: everything in `docs/` is served as-is.
+- `src/*.html`: one bilingual source file per page, with English (`.i-en`) and Arabic (`.i-ar`) content side by side (the same convention the site has always used), plus `data-ar-src`/`data-ar`/`data-ph-ar` attributes for images, alt text, aria-labels and placeholders. `src/404.html` is the one page that stays bilingual in its built form too.
+- `src/seo-ar.json`: the Arabic `<title>`/meta-description for every page (English titles/descriptions live directly in each page's `<head>`, unchanged by the build).
+- `src/site.css`, `src/site.js`, `src/boot.js`: shared stylesheet and scripts, copied byte-for-byte into `docs/` by the build (they don't need a language split; `root.lang` on the static page already tells them which language they're running on).
+- `scripts/build.py`: reads every `src/*.html` and, for each one, writes **two** files: `docs/<page>.html` (English only: `.i-ar` content removed, `lang="en" dir="ltr"`, internal links rewritten root-absolute) and `docs/ar/<page>.html` (Arabic only: `.i-en` removed, `lang="ar" dir="rtl"`, images/alt/placeholders/options swapped to their `data-ar-*` values, internal links rewritten to `/ar/...`). It also writes `docs/sitemap.xml` (both languages, with `hreflang` alternates) and, as its last step, runs `scripts/version-assets.py`.
+- `scripts/version-assets.py`: content-hash (`?v=...`) cache-busting for every css/js/font/image/video reference across `docs/*.html`, `docs/ar/*.html` and `site.css`. Normally only `build.py` calls this; run it by hand only if you edit an asset without re-running the full build.
+- `docs/img/`, `docs/video/`, `docs/fonts/`, favicons: static binary assets, shared by both languages, not language-split and not touched by the build beyond versioning.
+- `docs/robots.txt`, `docs/og-image.png`: unaffected by the language split.
+
+To change anything about a page: edit the matching file in `src/`, then run:
+
+```
+python scripts/build.py
+```
+
+and commit the resulting diff under `docs/`. Never hand-edit a file under `docs/` — the next build will overwrite it.
+
+### How the language split works
+
+- The `<bdi>`/`.i-en`/`.i-ar` convention is unchanged in `src/`; `build.py` just deletes whichever language's spans don't belong in a given output file, rather than relying on JS/CSS to hide them at runtime.
+- The language-switch control becomes a plain link to the same page's other-language URL (no JS text swap, no automatic redirect based on a stored preference) — clicking it only records the choice in `localStorage` for a future visit's highlighted state.
+- The contact form already read `document.documentElement.lang` to decide which language to send; since that's now static per page, no change was needed there.
 
 ## Hosting
 
@@ -54,21 +67,24 @@ From the repo root:
 python -m http.server -d docs 8000
 ```
 
-Then open `http://localhost:8000`. The contact form will fail locally (`https://api.azuum.cloud` only resolves against the live server and the browser will show a CORS/connection error) — that's expected; check the Network tab to confirm the request shape instead.
+Then open `http://localhost:8000` for English and `http://localhost:8000/ar/` for Arabic. The contact form will fail locally (`https://api.azuum.cloud` only resolves against the live server and the browser will show a CORS/connection error) — that's expected; check the Network tab to confirm the request shape instead.
+
+`docs/` is what's served, but it's generated — to try a change, edit the matching file under `src/`, run `python scripts/build.py`, then reload.
 
 ## Asset versioning
 
-Every CSS/JS/font/image/video URL carries a `?v=<content hash>` query string so that assets can be cached for a year (`immutable`) while still busting the cache the moment a file's bytes change. After editing any such asset, regenerate the hashes:
+Every CSS/JS/font/image/video URL carries a `?v=<content hash>` query string so that assets can be cached for a year (`immutable`) while still busting the cache the moment a file's bytes change. This runs automatically as the last step of `python scripts/build.py`; run it by hand only if you've changed an asset without touching `src/*.html`:
 
 ```
 python scripts/version-assets.py
 ```
 
-It hashes every asset under `docs/` and rewrites the `?v=...` on every reference to it across the `.html` pages and `site.css`. Stdlib only, safe to re-run (it's idempotent if nothing changed).
+It hashes every asset under `docs/` and rewrites the `?v=...` on every reference to it across `docs/*.html`, `docs/ar/*.html` and `site.css`. Stdlib only, safe to re-run (it's idempotent if nothing changed).
 
 ## Before launch
 
-- Fill in the legal pages' placeholders: `privacy.html` names an unspecified "third-party email service provider" that delivers notification emails — replace that with the actual provider. `refunds.html` is a draft with several `[ASSUMPTION]`-tagged decisions (billing cadence, deposit handling on early cancellation, proration on upgrade/downgrade) that need a real business decision before publishing.
-- Have the four legal pages (`terms.html`, `privacy.html`, `cookies.html`, `refunds.html`) reviewed by a lawyer before go-live; they were drafted to match the site's actual data practices but intentionally invent no registration numbers, addresses or prices.
+- Fill in the legal pages' placeholders: `privacy.html` names an unspecified "third-party email service provider" that delivers notification emails — replace that with the actual provider. `refunds.html` is a draft with several `[ASSUMPTION]`-tagged decisions (billing cadence, deposit handling on early cancellation, proration on upgrade/downgrade) that need a real business decision before publishing. These live in `src/`; re-run `python scripts/build.py` after editing them.
+- Have the four legal pages (`terms.html`, `privacy.html`, `cookies.html`, `refunds.html`) reviewed by a lawyer before go-live, in both languages; they were drafted to match the site's actual data practices but intentionally invent no registration numbers, addresses or prices.
 - Confirm the WhatsApp number and `info@azuum.cloud` address throughout the footer and legal pages are correct and monitored.
-- Run `python scripts/version-assets.py` once more right before the final push, so cached assets on the live server are invalidated correctly.
+- Review the Arabic `<title>`/meta descriptions in `src/seo-ar.json` — they were written for natural Saudi search phrasing, not by a native-speaking marketer; a native review before launch is worthwhile.
+- Run `python scripts/build.py` once more right before the final push, so cached assets on the live server are invalidated correctly.

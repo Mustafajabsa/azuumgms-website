@@ -26,33 +26,15 @@
   var hooks = [];
 
   /* ---------- language ---------- */
-  function applyLang(l) {
-    var ar = l === 'ar';
-    root.lang = ar ? 'ar' : 'en'; root.dir = ar ? 'rtl' : 'ltr';
-    document.querySelectorAll('img[data-ar-src]').forEach(function (im) {
-      if (!im.getAttribute('data-en-src')) im.setAttribute('data-en-src', im.getAttribute('src'));
-      im.setAttribute('src', ar ? im.getAttribute('data-ar-src') : im.getAttribute('data-en-src'));
+  // Language is fixed per static page (lang="en"/"ar" baked in by build.py).
+  // The lang-switch control is a normal link to the other language's URL;
+  // this only remembers the choice for a future visit's highlighted state.
+  document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var l = a.getAttribute('data-lang-link');
+      if (window.AZS) AZS.set('l', l); else try { localStorage.setItem('azuum-lang', l); } catch (e) {}
     });
-    document.querySelectorAll('[alt][data-ar]').forEach(function (el) {
-      if (!el.hasAttribute('data-en')) el.setAttribute('data-en', el.getAttribute('alt'));
-      el.setAttribute('alt', ar ? el.getAttribute('data-ar') : el.getAttribute('data-en'));
-    });
-    document.querySelectorAll('[aria-label][data-ar]').forEach(function (el) {
-      if (!el.hasAttribute('data-en')) el.setAttribute('data-en', el.getAttribute('aria-label'));
-      el.setAttribute('aria-label', ar ? el.getAttribute('data-ar') : el.getAttribute('data-en'));
-    });
-    document.querySelectorAll('option[data-ar]').forEach(function (o) {
-      if (!o.hasAttribute('data-en')) o.setAttribute('data-en', o.textContent);
-      o.textContent = ar ? o.getAttribute('data-ar') : o.getAttribute('data-en');
-    });
-    document.querySelectorAll('[data-ph-ar]').forEach(function (el) {
-      if (!el.hasAttribute('data-ph-en')) el.setAttribute('data-ph-en', el.getAttribute('placeholder') || '');
-      el.setAttribute('placeholder', ar ? el.getAttribute('data-ph-ar') : el.getAttribute('data-ph-en'));
-    });
-    hooks.forEach(function (h) { h(); });
-    if (window.AZS) AZS.set('l', root.lang); else try { localStorage.setItem('azuum-lang', root.lang); } catch (e) {}
-  }
-  document.querySelectorAll('[data-lang-toggle]').forEach(function (b) { b.addEventListener('click', function () { applyLang(isAr() ? 'en' : 'ar'); }); });
+  });
 
   /* ---------- theme ---------- */
   var saved = window.AZS ? AZS.get('t') : null; if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);

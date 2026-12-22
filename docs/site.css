@@ -1267,3 +1267,5 @@ html[data-eff="dark"] .to-top::before { opacity: .35; }
 @media (max-width: 360px) { .mods { grid-template-columns: 1fr !important; } .roles { grid-template-columns: 1fr; } .track .step { flex-basis: 40%; } }
 @media (max-width: 699px) { .ph-week { display: none; } }
 @media (max-width: 699px) { .hot { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-width: 2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 25%, transparent); } .hot::after { inset: -6px; } .hot-tip { max-width: 200px; font-size: .78rem; padding: 8px 10px; } }
+html.bilingual-404 .i-en, html.bilingual-404 .i-ar { display: block !important; }
+html.bilingual-404 .i-ar { direction: rtl; margin-top: .25em; }

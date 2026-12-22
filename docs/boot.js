@@ -1,7 +1,7 @@
 try{history.scrollRestoration='manual'}catch(e){}
 window.AZS=(function(){var K='azuum:';function rd(){var s={};try{if(window.name&&window.name.indexOf(K)===0)s=JSON.parse(window.name.slice(K.length))||{}}catch(e){}try{var t=localStorage.getItem('azuum-theme'),l=localStorage.getItem('azuum-lang');if(t&&!s.t)s.t=t;if(l&&!s.l)s.l=l}catch(e){}return s}
 function wr(k,v){var s=rd();s[k]=v;try{window.name=K+JSON.stringify(s)}catch(e){}try{localStorage.setItem(k==='t'?'azuum-theme':'azuum-lang',v)}catch(e){}}return{get:function(k){return rd()[k]},set:wr}})();
-(function(){var d=document.documentElement,l=AZS.get('l')||'en';if(location.hash==='#ar')l='ar';if(location.hash==='#en')l='en';AZS.set('l',l);if(l==='ar'){d.lang='ar';d.dir='rtl'}else{d.lang='en';d.dir='ltr'}
+(function(){var d=document.documentElement;
 var t=AZS.get('t');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);var dk=t?t==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-eff',dk?'dark':'light');
 function keep(){var s=AZS.get('t');if((s==='dark'||s==='light')&&d.getAttribute('data-theme')!==s)d.setAttribute('data-theme',s);var c=d.getAttribute('data-theme'),e=c?c==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d.getAttribute('data-eff')!==(e?'dark':'light'))d.setAttribute('data-eff',e?'dark':'light')}
 try{new MutationObserver(keep).observe(d,{attributes:true,attributeFilter:['data-theme']})}catch(e){}document.addEventListener('DOMContentLoaded',keep);window.addEventListener('load',keep);window.addEventListener('pageshow',keep)})();
