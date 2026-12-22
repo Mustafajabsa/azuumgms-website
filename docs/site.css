@@ -410,6 +410,15 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 .consent-label input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
 .consent-label a { color: var(--blue-ink); }
 .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; left: -9999px; }
+
+/* legal pages */
+.legal { max-width: 74ch; margin-inline: auto; display: grid; gap: 18px; }
+.legal h2 { font-size: 1.2rem; margin-top: 10px; }
+.legal p, .legal li { color: var(--sub); line-height: 1.7; }
+.legal ul, .legal ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
+.legal-updated { font-family: var(--f-mono); font-size: .78rem; letter-spacing: .04em; color: var(--mute); text-transform: uppercase; }
+.legal-draft { border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 14px; padding: 16px; font-weight: 500; }
+.legal-draft p { color: var(--ink); }
 details.faq { border-bottom: 1px solid var(--line); padding-block: 14px; }
 details.faq summary { cursor: pointer; font-weight: 700; font-family: var(--f-display); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
 details.faq summary::after { content: "+"; color: var(--blue); font-size: 1.3rem; line-height: 1; transition: transform .3s; }
