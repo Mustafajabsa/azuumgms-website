@@ -406,7 +406,8 @@
       document.querySelectorAll('[data-wl-initials]').forEach(function (e) { e.textContent = initials(v).toUpperCase(); });
     }
     if (nameIn) nameIn.addEventListener('input', setName);
-    hooks.push(function () { if (nameIn && (nameIn.value === 'Your Garage' || nameIn.value === 'ورشتك')) nameIn.value = isAr() ? 'ورشتك' : 'Your Garage'; setName(); });
+    // The input's default value is baked in English; fix it up once on Arabic pages.
+    if (isAr() && nameIn && nameIn.value === 'Your Garage') nameIn.value = 'ورشتك';
     document.querySelectorAll('[data-color]').forEach(function (b) { b.addEventListener('click', function () { root.style.setProperty('--app', b.getAttribute('data-color')); document.querySelectorAll('[data-color]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }); });
     var inv = document.querySelector('[data-inv]');
     document.querySelectorAll('[data-tpl]').forEach(function (b) { b.addEventListener('click', function () { inv.className = 'inv tpl-' + b.getAttribute('data-tpl'); document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
@@ -438,7 +439,9 @@
     pk.addEventListener('scroll', function () { requestAnimationFrame(curDot); }, { passive: true });
     var rec = pk.querySelector('.pkg.rec');
     function centerRec() { if (rec && pk.scrollWidth > pk.clientWidth + 4) pk.scrollLeft = rec.offsetLeft - (pk.clientWidth - rec.offsetWidth) / 2; curDot(); }
-    setTimeout(centerRec, 50); window.addEventListener('resize', curDot); hooks.push(function () { setTimeout(centerRec, 40); });
+    setTimeout(centerRec, 50); window.addEventListener('resize', curDot);
+    // Arabic text/font metrics can shift card widths after the first measurement; recenter once more.
+    if (isAr()) setTimeout(centerRec, 90);
   }
 
   /* ---------- back to top ---------- */
@@ -464,5 +467,4 @@
     window.addEventListener('scroll', function () { requestAnimationFrame(dUpd); }, { passive: true }); dUpd();
   }
 
-  if (isAr()) applyLang('ar');
 })();
