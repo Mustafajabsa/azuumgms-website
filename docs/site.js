@@ -225,19 +225,97 @@
     document.querySelectorAll('.mod-sec').forEach(function (s) { io.observe(s); });
   }
 
-  /* ---------- demo form ---------- */
-  var form = document.querySelector('[data-demo-form]');
-  if (form) {
-    var pk = (location.hash || '').replace('#pkg-', ''), sel = document.getElementById('f-pkg');
-    if (sel && location.hash.indexOf('#pkg-') === 0) Array.prototype.forEach.call(sel.options, function (o) { if (o.value.toLowerCase() === pk) sel.value = o.value; });
-    form.addEventListener('submit', function (e) {
+  /* ---------- contact / demo form ---------- */
+  var ENQUIRY_URL = 'https://api.azuum.cloud/api/public/website-enquiries/';
+  var cform = document.querySelector('[data-contact-form]');
+  if (cform) {
+    var pk = (location.hash || '').replace('#pkg-', ''), pkgSel = document.getElementById('f-pkg');
+    if (pkgSel && location.hash.indexOf('#pkg-') === 0) {
+      Array.prototype.forEach.call(pkgSel.options, function (o) { if (o.value.toLowerCase() === pk) pkgSel.value = o.value; });
+      var demoKind = cform.querySelector('input[name="kind"][value="demo"]'); if (demoKind) demoKind.checked = true;
+    }
+    var startedAt = Date.now();
+    var kindInputs = cform.querySelectorAll('input[name="kind"]'), demoOnly = cform.querySelector('[data-demo-only]'),
+        msgField = document.getElementById('f-msg'), msgStar = cform.querySelector('[data-msg-star]'),
+        submitLabels = cform.querySelectorAll('[data-submit-label]'), submitBtn = cform.querySelector('[data-submit-btn]'),
+        doneOut = cform.querySelector('[data-form-done]');
+    function currentKind() { var c = cform.querySelector('input[name="kind"]:checked'); return c ? c.value : 'demo'; }
+    function syncKind() {
+      var kind = currentKind(), general = kind === 'general';
+      if (demoOnly) demoOnly.hidden = general;
+      if (msgField) msgField.required = general;
+      if (msgStar) msgStar.hidden = !general;
+      submitLabels.forEach(function (s) { s.hidden = s.getAttribute('data-submit-label') !== kind; });
+    }
+    kindInputs.forEach(function (i) { i.addEventListener('change', syncKind); });
+    syncKind();
+    function clearErrors() {
+      cform.querySelectorAll('.field-err').forEach(function (el) { el.textContent = ''; });
+      cform.querySelectorAll('.field.has-err').forEach(function (el) { el.classList.remove('has-err'); });
+    }
+    function showFieldErrors(errors) {
+      var firstEl = null;
+      Object.keys(errors || {}).forEach(function (key) {
+        var box = cform.querySelector('[data-err="' + key + '"]');
+        if (!box) return;
+        var list = errors[key];
+        box.textContent = Array.isArray(list) ? list.join(' ') : String(list);
+        var field = box.closest('.field'); if (field) field.classList.add('has-err');
+        if (!firstEl) firstEl = cform.querySelector('[name="' + key + '"]');
+      });
+      return firstEl;
+    }
+    function statusMsg(cls, text) {
+      doneOut.hidden = false; doneOut.className = 'done-msg' + (cls ? ' ' + cls : ''); doneOut.textContent = text;
+      doneOut.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    }
+    function fallbackText(ar) {
+      return ar
+        ? 'تعذر إرسال الطلب الآن. يمكنك مراسلتنا على info@azuum.cloud أو واتساب +966 54 184 7221.'
+        : 'We could not send this right now. You can reach us at info@azuum.cloud or WhatsApp +966 54 184 7221.';
+    }
+    cform.addEventListener('submit', function (e) {
       e.preventDefault();
-      var name = (form.querySelector('#f-name').value || '').trim().split(' ')[0], ar = isAr();
-      var out = document.querySelector('[data-form-done]'); out.hidden = false;
-      out.textContent = ar
-        ? 'شكراً' + (name ? ' ' + name : '') + '. تم ملء بياناتك، لكن هذا النموذج التجريبي غير مرتبط بالبريد بعد، لذلك لم يُرسل شيء. سيقوم فريق Azuum بربطه قبل إطلاق الموقع.'
-        : 'Thanks' + (name ? ', ' + name : '') + '. Your details are filled in, but this preview form is not connected to email yet, so nothing was sent. The Azuum team will connect it before the site goes live.';
-      out.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      clearErrors(); doneOut.hidden = true;
+      var ar = isAr();
+      function fv(n) { var el = cform.elements[n]; return el ? (el.value || '').trim() : ''; }
+      var payload = {
+        kind: currentKind(),
+        name: fv('name'),
+        email: fv('email'),
+        phone: fv('phone'),
+        company: fv('company'),
+        city: fv('city'),
+        country: fv('country'),
+        workshop_size: cform.elements.workshop_size ? cform.elements.workshop_size.value : '',
+        package: cform.elements.package ? cform.elements.package.value : '',
+        message: fv('message'),
+        language: ar ? 'ar' : 'en',
+        page: location.pathname,
+        consent: !!cform.elements.consent.checked,
+        website_url: cform.elements.website_url.value || '',
+        started_at: startedAt
+      };
+      submitBtn.disabled = true;
+      fetch(ENQUIRY_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (res) {
+          if (res.status === 201) {
+            cform.reset(); syncKind();
+            statusMsg('', ar ? 'شكراً، تم استلام طلبك. سنتواصل معك قريباً.' : 'Thanks, we received your request. We will be in touch soon.');
+            return null;
+          }
+          if (res.status === 400) {
+            return res.json().then(function (body) {
+              var firstEl = showFieldErrors(body);
+              statusMsg('is-error', ar ? 'يرجى تصحيح الحقول المظللة أدناه.' : 'Please fix the highlighted fields below.');
+              if (firstEl) firstEl.focus();
+            });
+          }
+          statusMsg('is-error', fallbackText(ar));
+          return null;
+        })
+        .catch(function () { statusMsg('is-error', fallbackText(ar)); })
+        .then(function () { submitBtn.disabled = false; });
     });
   }
 
@@ -394,7 +472,7 @@
   /* ---------- phone action dock ---------- */
   var dock = document.querySelector('[data-dock]');
   if (dock) {
-    var onContact = !!document.querySelector('[data-demo-form]'), foot = document.querySelector('footer');
+    var onContact = !!document.querySelector('[data-contact-form]'), foot = document.querySelector('footer');
     function dUpd() {
       var nearFoot = foot && foot.getBoundingClientRect().top < innerHeight - 40;
       dock.classList.toggle('show', !onContact && window.scrollY > innerHeight * .7 && !nearFoot);
