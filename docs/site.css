@@ -418,7 +418,7 @@ details.faq p { color: var(--sub); margin-top: 10px; }
 
 /* footer */
 footer { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); }
-.foot { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 28px; padding-block: 40px 28px; }
+.foot { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 22px; padding-block: 40px 28px; }
 .foot h4 { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-bottom: 12px; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .foot a { color: var(--sub); text-decoration: none; font-weight: 500; }
@@ -435,7 +435,7 @@ footer { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--line); 
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .foot { grid-template-columns: 1fr 1fr; }
+  .foot { grid-template-columns: repeat(2, 1fr); }
   .foot > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
