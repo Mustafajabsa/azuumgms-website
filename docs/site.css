@@ -474,7 +474,7 @@ html:not([lang="ar"]) .i-ar { display: none !important; }
 html[lang="ar"] .i-en { display: none !important; }
 html[lang="ar"] { --f-display: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
 html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 { letter-spacing: 0; line-height: 1.35; font-weight: 700; }
-html[lang="ar"] .eyebrow, html[lang="ar"] .st, html[lang="ar"] .status-rail h4, html[lang="ar"] .foot h4, html[lang="ar"] .mod-num, html[lang="ar"] .ticker-track, html[lang="ar"] .pop small { font-family: var(--f-body); letter-spacing: 0; text-transform: none; }
+html[lang="ar"] .eyebrow, html[lang="ar"] .st, html[lang="ar"] .status-rail h4, html[lang="ar"] .foot h4, html[lang="ar"] .mod-num, html[lang="ar"] .ticker-track, html[lang="ar"] .pop small, html[lang="ar"] .legal-updated, html[lang="ar"] .matrix thead th, html[lang="ar"] .inv-tab th { font-family: var(--f-body); letter-spacing: 0; text-transform: none; }
 html[lang="ar"] .eyebrow { font-size: .86rem; }
 html[lang="ar"] .st { font-size: .8rem; }
 html[lang="ar"] .ticker-track { font-size: .95rem; }

@@ -271,8 +271,9 @@
       doneOut.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     }
     function fallbackText(ar) {
+      var LRI = '\u2066', PDI = '\u2069';
       return ar
-        ? 'تعذر إرسال الطلب الآن. يمكنك مراسلتنا على info@azuum.cloud أو واتساب +966 54 184 7221.'
+        ? 'تعذر إرسال الطلب الآن. يمكنك مراسلتنا على ' + LRI + 'info@azuum.cloud' + PDI + ' أو واتساب ' + LRI + '+966 54 184 7221' + PDI + '.'
         : 'We could not send this right now. You can reach us at info@azuum.cloud or WhatsApp +966 54 184 7221.';
     }
     cform.addEventListener('submit', function (e) {
