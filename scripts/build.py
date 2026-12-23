@@ -12,6 +12,7 @@ Only src/ (and scripts/) are edited by hand; docs/ is fully generated and
 committed so the server only needs `git pull`. Re-run after any change to
 src/, then review `git diff docs/`.
 """
+import html as html_entities
 import json
 import re
 import shutil
@@ -25,9 +26,17 @@ DOCS = ROOT / "docs"
 SITE = "https://azuum.cloud"
 
 PAGES = [
-    "index", "modules", "workshop", "apps", "onboarding", "finance",
-    "security", "packages", "contact", "terms", "privacy", "cookies", "refunds",
+    "index", "about", "modules", "workshop", "apps", "onboarding", "finance",
+    "security", "packages", "faq", "contact", "terms", "privacy", "cookies", "refunds",
 ]
+
+# Reused as-is in the homepage's and the About page's JSON-LD (they describe the same
+# organization). Keep this the single place that defines it.
+ORGANIZATION = {
+    "@type": "Organization", "name": "AzuumGMS", "url": SITE + "/",
+    "logo": SITE + "/favicon-192.png", "email": "info@azuum.cloud",
+    "sameAs": ["https://www.instagram.com/azuumgms"],
+}
 
 VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -312,6 +321,8 @@ def head_rewrite(html, page, lang):
 
     if page == "index":
         html = JSONLD_RE.sub(lambda m: json_ld(lang), html, count=1)
+    elif page == "about":
+        html = JSONLD_RE.sub(lambda m: about_json_ld(lang, title, desc, canon), html, count=1)
 
     return html
 
@@ -325,11 +336,7 @@ def json_ld(lang):
     data = {
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "Organization", "name": "AzuumGMS", "url": SITE + "/",
-                "logo": SITE + "/favicon-192.png", "email": "info@azuum.cloud",
-                "sameAs": ["https://www.instagram.com/azuumgms"],
-            },
+            dict(ORGANIZATION),
             {
                 "@type": "SoftwareApplication", "name": "Azuum GMS",
                 "applicationCategory": "BusinessApplication",
@@ -343,15 +350,60 @@ def json_ld(lang):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
 
+def about_json_ld(lang, title, desc, canon):
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            dict(ORGANIZATION),
+            {
+                "@type": "AboutPage", "name": title, "description": desc,
+                "url": canon, "inLanguage": lang,
+                "mainEntity": {"@type": "Organization", "name": "AzuumGMS"},
+            },
+        ],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
+
+
+# ------------------------------------------------------------------ FAQPage
+# The FAQ page's JSON-LD is extracted from its own rendered <details class="faq">
+# items rather than hand-duplicated, so it is always exactly the visible text -
+# the two can never drift apart because there is only one copy of the words.
+FAQ_ITEM_RE = re.compile(r'<details class="faq"><summary>(.*?)</summary>(.*?)</details>', re.S)
+TAG_STRIP_RE = re.compile(r'<[^>]+>')
+
+
+def plain_text(fragment):
+    return html_entities.unescape(TAG_STRIP_RE.sub('', fragment)).strip()
+
+
+def inject_faq_jsonld(rendered_html, lang):
+    items = [
+        {
+            "@type": "Question",
+            "name": plain_text(q),
+            "acceptedAnswer": {"@type": "Answer", "text": plain_text(a)},
+        }
+        for q, a in FAQ_ITEM_RE.findall(rendered_html)
+    ]
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}
+    script = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
+    return JSONLD_RE.sub(lambda m: script, rendered_html, count=1)
+
+
 # ------------------------------------------------------------------- README
 def build_page(page):
     html = (SRC / (page + ".html")).read_text(encoding="utf-8")
     en = head_rewrite(html, page, "en")
     en = transform(en, "en", page)
+    if page == "faq":
+        en = inject_faq_jsonld(en, "en")
     (DOCS / (page + ".html")).write_text(en, encoding="utf-8")
 
     ar = head_rewrite(html, page, "ar")
     ar = transform(ar, "ar", page)
+    if page == "faq":
+        ar = inject_faq_jsonld(ar, "ar")
     (DOCS / "ar" / (page + ".html")).write_text(ar, encoding="utf-8")
 
 
