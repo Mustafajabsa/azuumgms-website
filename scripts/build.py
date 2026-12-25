@@ -179,7 +179,7 @@ def rewrite_url(value, lang):
         if name == "index":
             out = page_root(lang)
         else:
-            out = page_root(lang) + name + ".html"
+            out = page_root(lang) + name
         return out + (("#" + frag) if frag else "")
     # static asset: root-absolute, shared by both languages, no query (added
     # back later by version-assets.py)
@@ -256,7 +256,7 @@ def transform(html, lang, page):
             orig_name = name
             other = "ar" if lang == "en" else "en"
             attrs.pop("data-lang-toggle", None)
-            attrs["href"] = page_root(other) + ("" if page == "index" else page + ".html")
+            attrs["href"] = page_root(other) + ("" if page == "index" else page)
             attrs["data-lang-link"] = other
             order = ["href"] + [o for o in order if o != "data-lang-toggle"] + ["data-lang-link"]
             out.append(build_tag("a", attrs, order, is_end, void))
@@ -321,7 +321,7 @@ JSONLD_RE = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S
 def canonical_url(page, lang):
     if page == "index":
         return SITE + page_root(lang)
-    return SITE + page_root(lang) + page + ".html"
+    return SITE + page_root(lang) + page
 
 
 def head_rewrite(html, page, lang):
