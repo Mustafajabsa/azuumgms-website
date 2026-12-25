@@ -291,16 +291,6 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 .panel .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); margin-bottom: 14px; }
 .panel .ico svg { width: 22px; height: 22px; }
 
-/* founder cards */
-.founder-card { text-align: center; }
-.founder-photo { width: 100%; max-width: 220px; aspect-ratio: 3 / 4; margin: 0 auto 16px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--glass-line); box-shadow: var(--shadow-sm); background: var(--blue-soft); }
-.founder-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.founder-card h3 { font-size: 1.16rem; margin-bottom: 10px; }
-.founder-card .fact { margin-bottom: 10px; }
-.founder-loc { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 600; color: var(--sub); margin-bottom: 12px; }
-.founder-loc svg { width: 15px; height: 15px; flex: none; }
-.founder-card .founder-desc { font-size: .92rem; }
-
 /* intake list */
 .intake { counter-reset: s; display: grid; gap: 6px; }
 .intake li { list-style: none; counter-increment: s; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; font-weight: 600; transition: all .4s; }
