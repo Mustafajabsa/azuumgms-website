@@ -14,6 +14,8 @@ Bilingual (English / Arabic) marketing website for Azuum GMS, the garage managem
 | Finance and reports | `/finance.html` | `/ar/finance.html` |
 | Roles and security | `/security.html` | `/ar/security.html` |
 | Packages | `/packages.html` | `/ar/packages.html` |
+| ZATCA e-invoicing (Phase 2) | `/zatca.html` | `/ar/zatca.html` |
+| How to log in | `/login.html` | `/ar/login.html` |
 | Contact / book a demo | `/contact.html` | `/ar/contact.html` |
 | Terms of service | `/terms.html` | `/ar/terms.html` |
 | Privacy policy | `/privacy.html` | `/ar/privacy.html` |
@@ -31,6 +33,7 @@ Bilingual (English / Arabic) marketing website for Azuum GMS, the garage managem
 - `scripts/build.py`: reads every `src/*.html` and, for each one, writes **two** files: `docs/<page>.html` (English only: `.i-ar` content removed, `lang="en" dir="ltr"`, internal links rewritten root-absolute) and `docs/ar/<page>.html` (Arabic only: `.i-en` removed, `lang="ar" dir="rtl"`, images/alt/placeholders/options swapped to their `data-ar-*` values, internal links rewritten to `/ar/...`). It also writes `docs/sitemap.xml` (both languages, with `hreflang` alternates) and, as its last step, runs `scripts/version-assets.py`.
 - `scripts/version-assets.py`: content-hash (`?v=...`) cache-busting for every css/js/font/image/video reference across `docs/*.html`, `docs/ar/*.html` and `site.css`. Normally only `build.py` calls this; run it by hand only if you edit an asset without re-running the full build.
 - `docs/img/`, `docs/video/`, `docs/fonts/`, favicons: static binary assets, shared by both languages, not language-split and not touched by the build beyond versioning.
+- `src/downloads/`: downloadable files (e.g. PDFs) linked from a page. `build.py` copies every file in it to `docs/downloads/` on each build; link to one with a plain root-absolute `href="downloads/<file>"` in the matching `src/*.html` (no language split, no `?v=` versioning — edit the file's name if its content changes).
 - `docs/robots.txt`, `docs/og-image.png`: unaffected by the language split.
 
 To change anything about a page: edit the matching file in `src/`, then run:
@@ -46,6 +49,10 @@ and commit the resulting diff under `docs/`. Never hand-edit a file under `docs/
 - The `<bdi>`/`.i-en`/`.i-ar` convention is unchanged in `src/`; `build.py` just deletes whichever language's spans don't belong in a given output file, rather than relying on JS/CSS to hide them at runtime.
 - The language-switch control becomes a plain link to the same page's other-language URL (no JS text swap, no automatic redirect based on a stored preference) — clicking it only records the choice in `localStorage` for a future visit's highlighted state.
 - The contact form already read `document.documentElement.lang` to decide which language to send; since that's now static per page, no change was needed there.
+
+### ZATCA status switch
+
+`src/site-config.json` holds one setting, `zatca_status`, which is either `"testing"` or `"available"`. It drives every `{{ZATCA_STATUS_LINE}}`, `{{ZATCA_BADGE}}`, `{{ZATCA_CTA}}` and `{{ZATCA_CARD_DESC}}` token in `src/index.html`, `src/about.html`, `src/faq.html` and `src/zatca.html` — `build.py`'s `ZATCA_COPY` dict holds the EN/AR wording for each status, and `apply_zatca_tokens()` substitutes it into every page after it's built. To flip the wording everywhere at once (e.g. once the ZATCA Phase 2 integration finishes Simulation testing and goes live), change `zatca_status` to `"available"` and rebuild — no page needs hand-editing. Never add ZATCA wording to a page directly; add a `{{ZATCA_*}}` token and a key in `ZATCA_COPY` instead, so the switch keeps covering every mention.
 
 ## Hosting
 

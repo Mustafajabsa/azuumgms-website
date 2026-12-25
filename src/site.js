@@ -217,6 +217,11 @@
       Array.prototype.forEach.call(pkgSel.options, function (o) { if (o.value.toLowerCase() === pk) pkgSel.value = o.value; });
       var demoKind = cform.querySelector('input[name="kind"][value="demo"]'); if (demoKind) demoKind.checked = true;
     }
+    if (location.hash === '#zatca') {
+      var zMsg = document.getElementById('f-msg'), zGeneral = cform.querySelector('input[name="kind"][value="general"]');
+      if (zGeneral) zGeneral.checked = true;
+      if (zMsg && !zMsg.value) zMsg.value = isAr() ? 'أرغب في معرفة المزيد عن الفوترة الإلكترونية (المرحلة الثانية) مع Azuum GMS.' : "I'd like to know more about ZATCA e-invoicing (Phase 2) with Azuum GMS.";
+    }
     var startedAt = Date.now();
     var kindInputs = cform.querySelectorAll('input[name="kind"]'), demoOnly = cform.querySelector('[data-demo-only]'),
         msgField = document.getElementById('f-msg'), msgStar = cform.querySelector('[data-msg-star]'),

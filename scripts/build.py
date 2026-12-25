@@ -27,8 +27,54 @@ SITE = "https://azuum.cloud"
 
 PAGES = [
     "index", "about", "modules", "workshop", "apps", "onboarding", "finance",
-    "security", "packages", "faq", "contact", "terms", "privacy", "cookies", "refunds",
+    "security", "packages", "zatca", "login", "faq", "contact", "terms", "privacy",
+    "cookies", "refunds",
 ]
+
+# Single switch for every ZATCA e-invoicing text on the site: see README's "ZATCA status
+# switch" section. Flip "zatca_status" in site-config.json and rebuild; every {{ZATCA_*}}
+# token below (used in src/index.html, src/faq.html and src/zatca.html) is substituted from
+# here, so the wording changes everywhere in one edit instead of being hand-updated per page.
+SITE_CONFIG = json.loads((SRC / "site-config.json").read_text(encoding="utf-8"))
+ZATCA_STATUS = SITE_CONFIG["zatca_status"]
+
+ZATCA_COPY = {
+    "testing": {
+        "en": {
+            "status_line": "ZATCA e-invoicing (Phase 2) \u2013 in final testing, coming soon",
+            "badge": "Coming soon",
+            "cta": "Register your interest",
+            "card_desc": "Phase 2 (Fatoora) integration, in final testing against ZATCA\u2019s sandbox.",
+        },
+        "ar": {
+            "status_line": "\u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629 - \u0627\u0644\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u062b\u0627\u0646\u064a\u0629: \u0641\u064a \u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0626\u064a\u060c \u0642\u0631\u064a\u0628\u064b\u0627",
+            "badge": "\u0642\u0631\u064a\u0628\u064b\u0627",
+            "cta": "\u0633\u062c\u0651\u0644 \u0627\u0647\u062a\u0645\u0627\u0645\u0643",
+            "card_desc": "\u062a\u0643\u0627\u0645\u0644 \u0627\u0644\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u062b\u0627\u0646\u064a\u0629 (\u0641\u0627\u062a\u0648\u0631\u0629)\u060c \u0641\u064a \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0626\u064a \u0645\u0639 \u0628\u064a\u0626\u0629 \u0627\u062e\u062a\u0628\u0627\u0631 \u0647\u064a\u0626\u0629 \u0627\u0644\u0632\u0643\u0627\u0629 \u0648\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0627\u0644\u062c\u0645\u0627\u0631\u0643.",
+        },
+    },
+    "available": {
+        "en": {
+            "status_line": "ZATCA e-invoicing (Phase 2) integration",
+            "badge": "Included",
+            "cta": "Book a demo",
+            "card_desc": "Every invoice checked, signed, chained and sent to ZATCA automatically.",
+        },
+        "ar": {
+            "status_line": "\u062a\u0643\u0627\u0645\u0644 \u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629 - \u0627\u0644\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u062b\u0627\u0646\u064a\u0629",
+            "badge": "\u0645\u062a\u0627\u062d",
+            "cta": "\u0627\u062d\u062c\u0632 \u0639\u0631\u0636\u064b\u0627 \u062a\u0648\u0636\u064a\u062d\u064a\u064b\u0627",
+            "card_desc": "\u0643\u0644 \u0641\u0627\u062a\u0648\u0631\u0629 \u062a\u064f\u0641\u062d\u0635 \u0648\u062a\u064f\u0648\u0642\u0651\u0639 \u0648\u062a\u064f\u0633\u0644\u0633\u0644 \u0648\u062a\u064f\u0631\u0633\u0644 \u0625\u0644\u0649 \u0641\u0627\u062a\u0648\u0631\u0629 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b.",
+        },
+    },
+}
+
+ZATCA_TOKEN_RE = re.compile(r"\{\{ZATCA_([A-Z_]+)\}\}")
+
+
+def apply_zatca_tokens(html, lang):
+    data = ZATCA_COPY[ZATCA_STATUS][lang]
+    return ZATCA_TOKEN_RE.sub(lambda m: data[m.group(1).lower()], html)
 
 # Reused as-is in the homepage's and the About page's JSON-LD (they describe the same
 # organization). Keep this the single place that defines it.
@@ -396,13 +442,15 @@ def build_page(page):
     html = (SRC / (page + ".html")).read_text(encoding="utf-8")
     en = head_rewrite(html, page, "en")
     en = transform(en, "en", page)
-    if page == "faq":
+    en = apply_zatca_tokens(en, "en")
+    if page in ("faq", "zatca"):
         en = inject_faq_jsonld(en, "en")
     (DOCS / (page + ".html")).write_text(en, encoding="utf-8")
 
     ar = head_rewrite(html, page, "ar")
     ar = transform(ar, "ar", page)
-    if page == "faq":
+    ar = apply_zatca_tokens(ar, "ar")
+    if page in ("faq", "zatca"):
         ar = inject_faq_jsonld(ar, "ar")
     (DOCS / "ar" / (page + ".html")).write_text(ar, encoding="utf-8")
 
@@ -415,7 +463,7 @@ def build_404():
 
 
 def write_sitemap():
-    today = "2026-12-23"
+    today = "2026-12-25"
     entries = []
     for page in PAGES:
         for lang in ("en", "ar"):
@@ -445,6 +493,13 @@ def main():
     shutil.copyfile(SRC / "site.css", DOCS / "site.css")
     shutil.copyfile(SRC / "site.js", DOCS / "site.js")
     shutil.copyfile(SRC / "boot.js", DOCS / "boot.js")
+    downloads_src = SRC / "downloads"
+    if downloads_src.is_dir():
+        downloads_out = DOCS / "downloads"
+        downloads_out.mkdir(parents=True, exist_ok=True)
+        for f in downloads_src.iterdir():
+            if f.is_file():
+                shutil.copyfile(f, downloads_out / f.name)
     write_sitemap()
     subprocess.run([sys.executable, str(ROOT / "scripts" / "version-assets.py")], check=True)
     print("build complete")
