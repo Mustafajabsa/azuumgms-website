@@ -277,6 +277,8 @@ def transform(html, lang, page):
                     attrs["alt"] = attrs["data-ar"]
                 elif "aria-label" in attrs:
                     attrs["aria-label"] = attrs["data-ar"]
+                if "title" in attrs:
+                    attrs["title"] = attrs["data-ar"]
             attrs.pop("data-ar", None)
             order = [o for o in order if o != "data-ar"]
         if "data-ph-ar" in attrs:
