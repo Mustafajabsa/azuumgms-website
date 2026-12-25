@@ -921,6 +921,13 @@ html[data-eff="dark"] .tg-sun { transform: none; opacity: 1; }
 :root[data-theme="dark"] .mini-app { outline-color: #4A5366; }
 @media (min-width: 980px) { .nav .nav-cta { display: none; } .nav { flex-wrap: nowrap; } }
 
+/* "Log in": a compact icon button next to the header actions on desktop (so its
+   two-word label can never wrap inside the single-line nav pill); the nav's own
+   link is kept for the mobile dropdown menu only. */
+.login-btn { text-decoration: none; }
+@media (max-width: 979px) { .login-btn { display: none; } }
+@media (min-width: 980px) { .nav a.login-link { display: none; } }
+
 /* ================= responsive pass: large / medium / small ================= */
 main { overflow-x: clip; }
 /* large screens */
